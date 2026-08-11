@@ -1,0 +1,6 @@
+model,Accuracy,Precision,Recall,F1-Score
+Logistic Regression,100.0,100.0,100.0,100.0
+Random Forest,100.0,100.0,100.0,100.0
+SVM,100.0,100.0,100.0,100.0
+ANN,100.0,100.0,100.0,100.0
+DNN,100.0,100.0,100.0,100.0
