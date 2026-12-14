@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -13,121 +14,154 @@
   <body>
     <main class="app">
 
-      <!-- HERO  -->
+      <!-- HERO -->
 
       <section class="hero">
 
         <h1>Disease Prediction</h1>
 
         <p>
-  Describe your symptoms in your own words and get a possible condition
-  based on predefined symptom patterns.
-</p>
+          Describe your symptoms in your own words and get a possible condition
+          based on predefined symptom patterns.
+        </p>
 
       </section>
 
-       <!-- MODEL SELECTION-->
-             
-        
+      <!-- MODEL SELECTION -->
 
       <section class="card">
+
         <h2>1. Select Prediction Model</h2>
 
         <select id="modelSelect">
           <option value="logistic_regression">Logistic Regression</option>
-
           <option value="random_forest">Random Forest</option>
-
           <option value="svm">SVM</option>
-
           <option value="ann">ANN</option>
-
           <option value="dnn">DNN</option>
         </select>
+
       </section>
 
-       <!-- NATURAL LANGUAGE SYMPTOMS-->
+      <!-- NATURAL LANGUAGE SYMPTOMS -->
 
       <section class="card">
+
         <div class="section-header">
+
           <div>
             <h2>2. Describe Your Symptoms</h2>
 
             <p>Tell us what you are experiencing in your own words.</p>
           </div>
 
-          <span id="detectedCount" class="selected-count"> 0 Selected </span>
+          <span id="detectedCount" class="selected-count">
+            0 Selected
+          </span>
+
         </div>
 
-        <!-- TEXT INPUT-->
+        <!-- TEXT INPUT -->
 
         <div class="text-input-container">
+
           <textarea
             id="symptomInput"
             rows="5"
             placeholder="Describe your problem..."
           ></textarea>
+
         </div>
 
-        <!-- ANALYZE BUTTON-->
+        <!-- ANALYZE BUTTON -->
 
         <button type="button" id="analyzeButton" class="analyze-button">
           Analyze Symptoms
         </button>
 
-     <!-- DETECTED SYMPTOMS-->
+        <!-- DETECTED SYMPTOMS -->
 
         <div id="detectedSection" class="detected-section">
+
           <h3>Symptoms Detected</h3>
 
           <div id="detectedSymptomsContainer" class="detected-symptoms">
+
             <p class="empty-message">
               Your detected symptoms will appear here.
             </p>
+
           </div>
+
         </div>
 
-        <!--  PREDICT BUTTON-->
-        
+        <!-- PREDICT BUTTON -->
 
         <button type="button" id="predictButton" class="predict-button">
           Predict Disease
         </button>
+
       </section>
 
-       <!--  RESULT-->
+      <!-- PREDICTION RESULT -->
 
       <section id="resultCard" class="card result-card hidden">
-        <div class="result-label">PREDICTION RESULT</div>
+
+        <div class="result-label">
+          PREDICTION RESULT
+        </div>
 
         <h2 id="diseaseResult">-</h2>
 
         <!-- CONFIDENCE -->
 
         <div class="confidence-container">
-          <div class="confidence-label">
-            <span> Confidence </span>
 
-            <span id="confidenceValue"> 0% </span>
+          <div class="confidence-label">
+
+            <span>Confidence</span>
+
+            <span id="confidenceValue">0%</span>
+
           </div>
 
           <div class="progress">
+
             <div id="confidenceBar" class="progress-bar"></div>
+
           </div>
+
         </div>
 
         <p id="modelResult"></p>
 
+        <!-- SHAP EXPLANATION -->
+
+        <div id="shapSection" class="shap-section hidden">
+
+          <h3>SHAP Explanation</h3>
+
+          <p class="shap-description">
+            The following symptoms influenced the model's prediction.
+          </p>
+
+          <div id="shapList" class="shap-list"></div>
+
+        </div>
+
+        <!-- DISCLAIMER -->
+
         <p class="disclaimer">
-          This prediction is for educational and experimental purposes only. It
-          is not a medical diagnosis and should not replace professional medical
-          advice.
+          This prediction is for educational and experimental purposes only.
+          It is not a medical diagnosis and should not replace professional
+          medical advice.
         </p>
+
       </section>
+
     </main>
 
-
-
     <script src="js/app.js"></script>
+
   </body>
 </html>

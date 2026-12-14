@@ -46,6 +46,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const modelResult =
         document.getElementById("modelResult");
 
+    // SHAP ELEMENTS
+    const shapSection =
+        document.getElementById("shapSection");
+
+    const shapList =
+        document.getElementById("shapList");
+
 
     // CHECK ELEMENTS
   
@@ -917,6 +924,51 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // PREDICT
   
+    // DISPLAY SHAP EXPLANATION
+
+    function displaySHAPExplanation(explanation) {
+
+        shapList.innerHTML = "";
+
+        if (!Array.isArray(explanation) || explanation.length === 0) {
+            shapSection.classList.add("hidden");
+            return;
+        }
+
+        explanation.forEach(item => {
+
+            const row = document.createElement("div");
+            row.className = "shap-item";
+
+            const symptom = document.createElement("span");
+            symptom.className = "shap-symptom";
+            symptom.textContent = formatSymptomName(item.symptom || "");
+
+            const value = document.createElement("span");
+            const shapValue = Number(item.shap_value || 0);
+
+            value.className = "shap-value";
+
+            if (item.influence === "positive") {
+                value.classList.add("shap-positive");
+            } else if (item.influence === "negative") {
+                value.classList.add("shap-negative");
+            } else {
+                value.classList.add("shap-neutral");
+            }
+
+            const sign = shapValue > 0 ? "+" : "";
+            value.textContent = `${sign}${shapValue.toFixed(4)}`;
+
+            row.appendChild(symptom);
+            row.appendChild(value);
+            shapList.appendChild(row);
+        });
+
+        shapSection.classList.remove("hidden");
+    }
+
+
     predictButton.addEventListener(
         "click",
         async () => {
@@ -1048,6 +1100,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 modelResult.textContent =
                     `Model used: ${result.model}`;
+
+
+                // Show SHAP explanation only for ANN and DNN
+                if (model === "ann" || model === "dnn") {
+                    displaySHAPExplanation(result.explanation);
+                } else {
+                    shapList.innerHTML = "";
+                    shapSection.classList.add("hidden");
+                }
 
 
                 resultCard.classList.remove(

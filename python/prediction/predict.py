@@ -1,4 +1,6 @@
+
 import os
+import sys
 import joblib
 import pandas as pd
 import numpy as np
@@ -14,6 +16,11 @@ BASE_DIR = os.path.abspath(
 )
 
 MODEL_DIR = os.path.join(BASE_DIR, "models")
+
+PYTHON_DIR = os.path.join(BASE_DIR, "python")
+
+if PYTHON_DIR not in sys.path:
+    sys.path.insert(0, PYTHON_DIR)
 
 
 # ============================================================
@@ -43,6 +50,69 @@ dnn_model = tf.keras.models.load_model(
 label_encoder = joblib.load(
     os.path.join(MODEL_DIR, "label_encoder_final.pkl")
 )
+
+
+# ============================================================
+# LOAD SHAP EXPLAINER
+# ============================================================
+
+from explainability.shap_explainer import DiseaseSHAPExplainer
+
+metadata = joblib.load(
+    os.path.join(MODEL_DIR, "dl_metadata.pkl")
+)
+
+dl_features = metadata["features"]
+
+background_df = pd.read_csv(
+    os.path.join(
+        BASE_DIR,
+        "dataset",
+        "processed",
+        "cleaned_training.csv"
+    )
+)
+
+background_data = background_df.reindex(
+    columns=dl_features,
+    fill_value=0
+).iloc[:50].to_numpy(dtype=np.float32)
+
+
+# Store explainers to avoid recreating them for every prediction
+shap_explainers = {}
+
+
+# ============================================================
+# SHAP EXPLANATION FUNCTION
+# ============================================================
+
+def get_shap_explanation(
+    model_name,
+    model,
+    input_data,
+    predicted_index
+):
+
+    if model_name not in shap_explainers:
+
+        shap_explainers[model_name] = DiseaseSHAPExplainer(
+            model=model,
+            background_data=background_data,
+            feature_names=dl_features,
+            output_dir=os.path.join(
+                BASE_DIR,
+                "outputs",
+                "xai"
+            )
+        )
+
+    explanation = shap_explainers[model_name].explain(
+        input_data,
+        predicted_class=predicted_index
+    )
+
+    return explanation["top_symptoms"]
 
 
 # ============================================================
@@ -118,13 +188,18 @@ def predict_disease(symptoms, model_name="logistic_regression"):
 
 
     # --------------------------------------------------------
-    # ANN
+    # ANN + SHAP
     # --------------------------------------------------------
 
     elif model_name == "ann":
 
+        model_input = input_df.reindex(
+            columns=dl_features,
+            fill_value=0
+        ).astype(np.float32)
+
         probabilities = ann_model.predict(
-            input_df,
+            model_input,
             verbose=0
         )[0]
 
@@ -137,22 +212,35 @@ def predict_disease(symptoms, model_name="logistic_regression"):
         )[0]
 
         confidence = probabilities[predicted_index] * 100
+
+        explanation = get_shap_explanation(
+            "ann",
+            ann_model,
+            model_input.to_numpy(),
+            predicted_index
+        )
 
         return {
             "model": "ANN",
             "disease": prediction,
-            "confidence": round(float(confidence), 2)
+            "confidence": round(float(confidence), 2),
+            "explanation": explanation
         }
 
 
     # --------------------------------------------------------
-    # DNN
+    # DNN + SHAP
     # --------------------------------------------------------
 
     elif model_name == "dnn":
 
+        model_input = input_df.reindex(
+            columns=dl_features,
+            fill_value=0
+        ).astype(np.float32)
+
         probabilities = dnn_model.predict(
-            input_df,
+            model_input,
             verbose=0
         )[0]
 
@@ -166,10 +254,18 @@ def predict_disease(symptoms, model_name="logistic_regression"):
 
         confidence = probabilities[predicted_index] * 100
 
+        explanation = get_shap_explanation(
+            "dnn",
+            dnn_model,
+            model_input.to_numpy(),
+            predicted_index
+        )
+
         return {
             "model": "DNN",
             "disease": prediction,
-            "confidence": round(float(confidence), 2)
+            "confidence": round(float(confidence), 2),
+            "explanation": explanation
         }
 
 

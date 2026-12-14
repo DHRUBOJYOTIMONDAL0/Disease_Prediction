@@ -1,8 +1,9 @@
+# Python 3.11.14 working environment
 pandas
-numpy
+numpy==2.4.6
 scikit-learn
-tensorflow
+tensorflow==2.21.0
+joblib
+shap==0.51.0
+matplotlib==3.11.2
 jupyter
-matplotlib
-seaborn
-openpyxl
